@@ -1,0 +1,33 @@
+{
+  "artefact": "ydentifi",
+  "version": "v0.2.0",
+  "digest": "sha256:476c9b568803e3c0e399af991522a8977553a756c3902311ccd0e6a765cf742c",
+  "checked_at_ms": 1797423890330,
+  "advisories_at_ms": 1797423890330,
+  "covered_by": "The signed tag `v0.2.0`",
+  "checks": [
+    {
+      "name": "Vulnerabilities in the dependencies",
+      "tool": "OSV-Scanner v2.6.0",
+      "status": "clean",
+      "result": "No issues found in 121 crates"
+    },
+    {
+      "name": "Licences of the dependencies",
+      "status": "clean",
+      "result": "121 crates: MIT OR Apache-2.0 (70), MIT (26), Apache-2.0 OR MIT (9), Apache-2.0 (3), ISC (3), (MIT OR Apache-2.0) AND Unicode-3.0 (1), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT (1), BSD-3-Clause (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), ISC AND (Apache-2.0 OR ISC) (1), ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) (1), MIT OR Apache-2.0 OR LGPL-2.1-or-later (1), Unlicense OR MIT (1)"
+    },
+    {
+      "name": "Secrets in the published files",
+      "tool": "betterleaks v1.9.0",
+      "status": "clean",
+      "result": "No leaks found"
+    },
+    {
+      "name": "Static analysis",
+      "tool": "Clippy 1.100",
+      "status": "clean",
+      "result": "No warnings; the generated protobuf code is not linted"
+    }
+  ]
+}
