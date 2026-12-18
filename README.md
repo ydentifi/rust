@@ -7,8 +7,8 @@
 <p align="center">
   <a href="https://docs.rs/ydentifi"><img src="https://img.shields.io/badge/docs.rs-reference-1BA1C0?style=flat-square" alt="Rust Reference"></a>
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/rust-1.88%2B-1BA1C0?style=flat-square" alt="Rust Version"></a>
-  <a href="https://github.com/ydentifi/rust/releases"><img src="https://img.shields.io/badge/release-v0.2.0-1BA1C0?style=flat-square" alt="Release"></a>
-  <a href="#security"><img src="https://img.shields.io/badge/security-scanned%2016%20Dec%202026-2EA043?style=flat-square" alt="Security: scanned 16 Dec 2026"></a>
+  <a href="https://github.com/ydentifi/rust/releases"><img src="https://img.shields.io/badge/release-v0.2.1-1BA1C0?style=flat-square" alt="Release"></a>
+  <a href="#security"><img src="https://img.shields.io/badge/security-scanned%2017%20Dec%202026-2EA043?style=flat-square" alt="Security: scanned 17 Dec 2026"></a>
   <a href="https://ydentifi.io"><img src="https://img.shields.io/badge/ydentifi-identity%20server-1BA1C0?style=flat-square" alt="Ydentifi"></a>
 </p>
 
@@ -56,11 +56,12 @@ Rust 1.88 or later and a Tokio runtime are required. `futures-util`, or `tokio-s
 
 ## Before the first call
 
-The client calls a deployment of the Ydentifi server, which is self-hosted. The deployment's operator provides three inputs:
+The client calls a deployment of the Ydentifi server, which is self-hosted. The deployment's operator provides three inputs, and a fourth where it applies:
 
 - **The server's address**: the host and port of its relying-party listener. The server listens on port 50051 unless its configuration sets another; a deployment behind a load balancer may publish another port, such as 443. An address without a port means port 443.
 - **The relying party's certificate and private key**, issued by the deployment's certificate authority.
 - **The deployment's CA bundle**, with which the client verifies the server.
+- **The server's name**, optional: the name the server's certificate is verified against, given with `server_name` or `YDFI_SERVER_NAME` when the certificate does not name the host of the address, as when the address is an IP address.
 
 A wrong CA bundle, server name or client certificate fails the TLS handshake, and the call returns an error of kind `ErrorKind::Unavailable`. The error's text carries the transport's description of the failure. When the address resolves to more than one IP address, that description can be the network fault of the last address tried, such as `network is unreachable` for an IPv6 address the host cannot reach. The text of every `ErrorKind::Unavailable` error of the transport that carries no reason, before the server has answered the call, therefore ends with a note that the TLS handshake may have failed, whatever the cause: a host name that does not resolve and a refused connection carry the same note.
 
@@ -89,6 +90,8 @@ async fn main() -> Result<(), ydentifi::Error> {
 
 One `Client` is built with `Client::builder()` and `build`, shared by every task that calls the server, and closed with `close` when it is no longer needed. `build` does not connect; the first call does.
 
+When the server's certificate does not name the host of the address, as when the address is an IP address, the builder's `server_name` gives the name the certificate is verified against, as described under [The address](#the-address).
+
 ---
 
 ## Configuration
@@ -104,7 +107,7 @@ One `Client` is built with `Client::builder()` and `build`, shared by every task
 | `YDFI_TLS_KEY_PATH` | `cert_files` or `cert_pem` | Its private key (PEM) |
 | `YDFI_TLS_CA_PATH` | `ca_file` or `ca_pem` | The deployment's CA bundle that verifies the server (PEM) |
 
-The two certificate variables are used only together. An empty certificate path given to `cert_files`, or an empty path given to `ca_file`, is the same as none: the variables are then read.
+The two certificate variables are used only together: when the builder gives no certificate, one of them set alone is refused, with an error that names the other. An empty certificate path given to `cert_files`, or an empty path given to `ca_file`, is the same as none: the variables are then read.
 
 **Optional**
 
@@ -280,7 +283,7 @@ The tables under each call list only that call's own errors. Any call can also r
 | `Unauthenticated` | `MTLS_CERT_EXPIRED` | The certificate expired after the connection opened, as described under [Renewing the certificate](#renewing-the-certificate) |
 | `PermissionDenied` | `PERMISSION_DENIED` | The deployment's operator has disabled the relying party |
 | `FailedPrecondition` | `LICENSE_EXPIRED` | The deployment's license expired more than 30 days ago |
-| `FailedPrecondition` | `LICENSE_VIOLATED` | The deployment's license has a policy version this server does not support. Every call is refused until its operator installs a license the server supports |
+| `FailedPrecondition` | `LICENSE_VIOLATED` | The server has no license loaded, or refuses the deployment's license for a reason other than its expiry and its licensed seats, such as a policy version this server does not support. Every call is refused until its operator installs a license the server accepts |
 | `InvalidArgument` | `INVALID_ARGUMENT` | An ID is malformed: an opaque ID that is not 64 lowercase hexadecimal characters, a device ID that is not a UUID (an empty one included), a permanent ID that is over 256 bytes or not printable ASCII, or a challenge ID that is not a ULID. `field()` names it. The device ID of `submit_offline_answer` is the exception: it is evaluated as part of the answer, as described there |
 | `Aborted` | `SERVER_UNAVAILABLE` | A concurrent call on the same user, device or key held a lock for over 5 seconds. Nothing changed; the call may be repeated |
 | `DeadlineExceeded` | — | The call ran past its client's timeout or deadline, and the client ended it |
@@ -422,18 +425,18 @@ The client connects to the server directly, and follows no HTTP proxy: it makes 
 
 ## Security
 
-Scanned on 16 December 2026, against the advisory databases of that day.
+Scanned on 17 December 2026, against the advisory databases of that day.
 
 | Scan | Tool | Result |
 |---|---|---|
 | Vulnerabilities in the dependencies | [OSV-Scanner](https://google.github.io/osv-scanner/) v2.6.0 · [OSV.dev](https://osv.dev) | 🟢 No issues found in 121 crates |
-| Licences of the dependencies | [SBOM](https://github.com/ydentifi/rust/blob/v0.2.0/security/sbom.cdx.json) | 🟢 121 crates: MIT OR Apache-2.0 (70), MIT (26), Apache-2.0 OR MIT (9), Apache-2.0 (3), ISC (3), (MIT OR Apache-2.0) AND Unicode-3.0 (1), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT (1), BSD-3-Clause (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), ISC AND (Apache-2.0 OR ISC) (1), ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) (1), MIT OR Apache-2.0 OR LGPL-2.1-or-later (1), Unlicense OR MIT (1) |
+| Licences of the dependencies | [SBOM](https://github.com/ydentifi/rust/blob/v0.2.1/security/sbom.cdx.json) | 🟢 121 crates: MIT OR Apache-2.0 (70), MIT (26), Apache-2.0 OR MIT (9), Apache-2.0 (3), ISC (3), (MIT OR Apache-2.0) AND Unicode-3.0 (1), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT (1), BSD-3-Clause (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), ISC AND (Apache-2.0 OR ISC) (1), ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) (1), MIT OR Apache-2.0 OR LGPL-2.1-or-later (1), Unlicense OR MIT (1) |
 | Secrets in the published files | [betterleaks](https://github.com/betterleaks/betterleaks) v1.9.0 | 🟢 No leaks found |
 | Static analysis | [Clippy](https://doc.rust-lang.org/clippy/) 1.100 | 🟢 No warnings; the generated protobuf code is not linted |
 
-🟢 Nothing found · 🟡 Found, and does not affect this release: the [VEX](https://github.com/ydentifi/rust/blob/v0.2.0/security/vex.openvex.json) states why · 🔴 Found, and affects this release
+🟢 Nothing found · 🟡 Found, and does not affect this release: the [VEX](https://github.com/ydentifi/rust/blob/v0.2.1/security/vex.openvex.json) states why · 🔴 Found, and affects this release
 
-Vulnerabilities are to be reported to [security@ydentifi.io](mailto:security@ydentifi.io); for reference, see our [security policy](https://ydentifi.io/legal/security). [SECURITY.md](https://github.com/ydentifi/rust/blob/v0.2.0/SECURITY.md) holds the SBOM, the VEX and how to verify this release.
+Vulnerabilities are to be reported to [security@ydentifi.io](mailto:security@ydentifi.io); for reference, see our [security policy](https://ydentifi.io/legal/security). [SECURITY.md](https://github.com/ydentifi/rust/blob/v0.2.1/SECURITY.md) holds the SBOM, the VEX and how to verify this release.
 
 ---
 
@@ -868,14 +871,23 @@ pub fn await_challenge(&self, challenge_id: &str) -> Streaming<ChallengeResult>
 **Returns** a stream of [`ChallengeResult`](#challengeresult) frames, as described under [Streaming](#streaming). The first frame is the challenge's current state: `Pending`, `Delivered`, or already its outcome. The server ends the stream after the first frame whose status ends the wait, as `status.is_terminal()` reports: `Approved`, `Denied`, `Rejected`, `Expired` or `Dismissed`, which end the challenge, or `Superseded`, which ends this wait while the challenge stays open.
 
 ```rust,no_run
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use futures_util::StreamExt;
 use ydentifi::{ChallengeStatus, Client};
 
-async fn approved(client: &Client, challenge_id: &str) -> Result<bool, ydentifi::Error> {
+async fn approved(
+    client: &Client,
+    challenge_id: &str,
+    expires_at: SystemTime,
+) -> Result<bool, ydentifi::Error> {
+    // The server ends an unanswered wait up to 5 seconds after the
+    // challenge's expiry, so the wait lasts until then, with a margin.
+    let left = expires_at
+        .duration_since(SystemTime::now())
+        .unwrap_or_default();
     let mut frames = client
-        .with_timeout(Duration::from_secs(70))
+        .with_timeout(left + Duration::from_secs(10))
         .await_challenge(challenge_id);
     while let Some(frame) = frames.next().await {
         let frame = frame?;
@@ -1271,9 +1283,10 @@ fn transfer(opaque_id: &str) -> IssueAuthChallengeRequest {
         .ttl(Duration::from_secs(120))
         .match_code(42)
         .location_constraint(LocationConstraint::new(48.8566, 2.3522, 1_000, LocationEnforcement::Required))
-        .challenge_id("01JD3Z8Y9W0V1T2S3R4Q5P6N7M")
 }
 ```
+
+The example sets no `challenge_id`, and the server creates the ID. A relying party that repeats a request whose response was lost sets `challenge_id` to a ULID of its own, new for each challenge and the same in each repetition of its request: an ID already sent with another request is refused with `INVALID_ARGUMENT`.
 
 ### ChallengeResult
 
@@ -1508,10 +1521,10 @@ All three fields carry the TOTP secret and are not to be logged or stored in pla
 ## Version
 
 ```rust,ignore
-ydentifi::VERSION // "0.2.0"
+ydentifi::VERSION // "0.2.1"
 ```
 
-The default user agent is `"ydentifi-rust/0.2.0"`, which the gRPC library follows with its own name. Versions are 0.x: a minor version may change the API.
+The default user agent is `"ydentifi-rust/0.2.1"`, which the gRPC library follows with its own name. Versions are 0.x: a minor version may change the API.
 
 ---
 

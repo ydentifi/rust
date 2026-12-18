@@ -268,7 +268,17 @@ impl ClientBuilder {
             ),
             (None, None) => match (env("YDFI_TLS_CERT_PATH"), env("YDFI_TLS_KEY_PATH")) {
                 (Some(cert), Some(key)) => files_identity(cert.into(), key.into(), &provider)?,
-                _ => {
+                (Some(_), None) => {
+                    return Err(Error::configuration(
+                        "a certificate and key are required: YDFI_TLS_CERT_PATH is set without YDFI_TLS_KEY_PATH, and the two are used together",
+                    ));
+                }
+                (None, Some(_)) => {
+                    return Err(Error::configuration(
+                        "a certificate and key are required: YDFI_TLS_KEY_PATH is set without YDFI_TLS_CERT_PATH, and the two are used together",
+                    ));
+                }
+                (None, None) => {
                     return Err(Error::configuration(
                         "a certificate and key are required (YDFI_TLS_CERT_PATH and YDFI_TLS_KEY_PATH, cert_files or cert_pem)",
                     ));

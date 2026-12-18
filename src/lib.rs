@@ -70,9 +70,11 @@
 //!   operator has disabled the relying party.
 //! - [`ErrorKind::FailedPrecondition`] (`LICENSE_EXPIRED`): The deployment's
 //!   license expired more than 30 days ago.
-//! - [`ErrorKind::FailedPrecondition`] (`LICENSE_VIOLATED`): The deployment's
-//!   license has a policy version this server does not support. Every call
-//!   is refused until its operator installs a license the server supports.
+//! - [`ErrorKind::FailedPrecondition`] (`LICENSE_VIOLATED`): The server has
+//!   no license loaded, or refuses the deployment's license for a reason
+//!   other than its expiry and its licensed seats, such as a policy version
+//!   this server does not support. Every call is refused until its operator
+//!   installs a license the server accepts.
 //! - [`ErrorKind::InvalidArgument`] (`INVALID_ARGUMENT`): An ID is malformed:
 //!   an opaque ID that is not 64 lowercase hexadecimal characters, a device
 //!   ID that is not a UUID (an empty one included), a permanent ID that is

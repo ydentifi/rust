@@ -4,9 +4,9 @@
 
 Vulnerabilities are to be reported to [security@ydentifi.io](mailto:security@ydentifi.io); for reference, see our [security policy](https://ydentifi.io/legal/security).
 
-## Scan results for v0.2.0
+## Scan results for v0.2.1
 
-Scanned on 16 December 2026, against the advisory databases of that day.
+Scanned on 17 December 2026, against the advisory databases of that day.
 
 | Scan | Tool | Result |
 |---|---|---|
@@ -21,17 +21,17 @@ Scanned on 16 December 2026, against the advisory databases of that day.
 
 - [`security/sbom.cdx.json`](security/sbom.cdx.json): the dependencies and their licences, as a CycloneDX 1.5 SBOM.
 - [`security/vex.openvex.json`](security/vex.openvex.json): each known vulnerability found in a dependency, with why it does or does not affect this release, as OpenVEX. This release has none.
-- [`security/security-record.json`](security/security-record.json): the table above, as JSON.
+- [`security/security-record.json`](security/security-record.json): the table above, as JSON. Its `digest` identifies the files the scans ran on: every file of this release except `SECURITY.md` and `security/`, which were written after the scans. It is not the hash of any download: the files are verified with the signed tag, as below, and the crate with the checksum that crates.io records, which `Cargo.lock` keeps.
 
 ## Verifying this release
 
-The tag `v0.2.0` is signed with Ydentifi's publishing key, which GitHub publishes for the account `ydentifi-engineering`. The signature covers this file and `security/`.
+The tag `v0.2.1` is signed with Ydentifi's publishing key, which GitHub publishes for the account `ydentifi-engineering`. The signature covers this file and `security/`.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/ydentifi/rust ydentifi-rust && cd ydentifi-rust
+git clone --branch v0.2.1 https://github.com/ydentifi/rust ydentifi-rust && cd ydentifi-rust
 curl -s https://api.github.com/users/ydentifi-engineering/ssh_signing_keys \
   | jq -r '.[] | "engineering@ydentifi.io " + .key' > ../allowed_signers
-git -c gpg.ssh.allowedSignersFile=../allowed_signers verify-tag v0.2.0
+git -c gpg.ssh.allowedSignersFile=../allowed_signers verify-tag v0.2.1
 ```
 
 A valid signature prints `Good "git" signature for engineering@ydentifi.io`.

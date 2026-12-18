@@ -59,8 +59,8 @@ wire_enum! {
         LicenseUserCapReached = 100 => "LICENSE_USER_CAP_REACHED",
         /// The deployment's license has expired.
         LicenseExpired = 101 => "LICENSE_EXPIRED",
-        /// The deployment's license has a policy version this server does not
-        /// support.
+        /// The server has no license loaded, or refuses the deployment's
+        /// license for a reason other than its expiry and its licensed seats.
         LicenseViolated = 102 => "LICENSE_VIOLATED",
         /// A per-user limit is spent.
         RateLimitExceeded = 120 => "RATE_LIMIT_EXCEEDED",

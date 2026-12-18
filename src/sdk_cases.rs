@@ -182,8 +182,8 @@ fn sdk_005_missing_required_material() {
 
 /// Half a pair is refused, as such. The settings take the
 /// certificate and its key together, so half a pair is a key path or key
-/// bytes left empty; in the environment, a certificate path without a key
-/// path.
+/// bytes left empty; in the environment, one of the two paths without the
+/// other.
 #[test]
 fn sdk_006_half_a_pair() {
     let m = Material::new();
@@ -216,7 +216,16 @@ fn sdk_006_half_a_pair() {
                 ("YDFI_SERVER_ADDR", closed.as_path()),
                 ("YDFI_TLS_CERT_PATH", cert.as_path()),
             ],
-            "a certificate and key are required",
+            "a certificate and key are required: YDFI_TLS_CERT_PATH is set without YDFI_TLS_KEY_PATH, and the two are used together",
+        ),
+        (
+            "a key path without a certificate path in the environment",
+            Client::builder().ca_pem(m.cert.as_str()),
+            vec![
+                ("YDFI_SERVER_ADDR", closed.as_path()),
+                ("YDFI_TLS_KEY_PATH", cert.as_path()),
+            ],
+            "a certificate and key are required: YDFI_TLS_KEY_PATH is set without YDFI_TLS_CERT_PATH, and the two are used together",
         ),
     ];
     for (what, builder, vars, names) in half {
